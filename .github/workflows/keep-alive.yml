@@ -2,16 +2,19 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # S'exécute tous les lundis et jeudis à minuit UTC
-    - cron: '0 0 * * 1,4'
-  workflow_dispatch: # Permet de lancer le script manuellement depuis l'interface GitHub
+    - cron: '17 3 * * *'
+  workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase Database
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          curl -X GET '${{ secrets.VITE_SUPABASE_URL }}/rest/v1/journal?select=id&limit=1' \
-          -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-          -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
+          curl --fail-with-body -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}'
